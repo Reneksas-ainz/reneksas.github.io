@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reneksas — Великий Куратор Альянса</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Underdog&display=swap">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Underdog', Calibri, system-ui, sans-serif;
+  }
+
+  :root {
+    --red: #ff2950;
+    --crimson: #dc143c;
+    --pink: #ff3d8b;
+    --purple: #9b30ff;
+    --violet: #7c00ff;
+    --theme-grad: linear-gradient(135deg, #ff2950 0%, #9b30ff 100%);
+  }
+
+  body {
+    font-synthesis: none;
+    background-color: #000;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  /* ========== ANIMATED BACKGROUND ========== */
+  #bg-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    background: #05000a;
+  }
+
+  #bg-container::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background:
+      radial-gradient(circle at 25% 30%, rgba(255, 41, 80, 0.55), transparent 45%),
+      radial-gradient(circle at 75% 70%, rgba(155, 48, 255, 0.55), transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(255, 61, 139, 0.25), transparent 60%);
+    animation: bgPulse 12s ease-in-out infinite alternate;
+    filter: blur(60px);
+  }
+
+  @keyframes bgPulse {
+    0%   { transform: scale(1) rotate(0deg);    opacity: 0.9; }
+    50%  { transform: scale(1.15) rotate(8deg); opacity: 1;   }
+    100% { transform: scale(1.05) rotate(-6deg); opacity: 0.85; }
+  }
+
+  #bg-container::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 41, 80, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(155, 48, 255, 0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+    animation: gridShift 25s linear infinite;
+  }
+
+  @keyframes gridShift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 60px 60px, 60px 60px; }
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) translateX(0);     opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-10vh) translateX(40px);  opacity: 0; }
+  }
+
+  .hidden { display: none !important; }
+
+  /* ========== YOUTUBE PLAYER (скрыт) ========== */
+  #youtube-player {
+    position: absolute;
+    bottom: -9999px;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ========== PROFILE CARD ========== */
+  #profile-block {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 820px;
+    min-height: 332px;
+    max-width: 94vw;
+    background: rgba(10, 0, 15, 0.72);
+    border: 1px solid rgba(255, 41, 80, 0.35);
+    padding: 22px;
+    border-radius: 18px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      0 0 40px rgba(255, 41, 80, 0.15),
+      0 0 80px rgba(155, 48, 255, 0.12),
+      inset 0 0 60px rgba(255, 41, 80, 0.04);
+    opacity: 0;
+    transform-style: preserve-3d;
+    pointer-events: auto;
+  }
+
+  .profile-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .profile-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+  }
+
+  .profile-container::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      #ff2950, #ff3d8b, #9b30ff, #7c00ff, #ff2950
+    );
+    animation: orbit 4s linear infinite;
+    filter: blur(2px);
+    z-index: 0;
+  }
+
+  .profile-container::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      rgba(255, 41, 80, 0.6),
+      rgba(155, 48, 255, 0.6),
+      rgba(255, 41, 80, 0.6)
+    );
+    animation: orbit 4s linear infinite reverse;
+    filter: blur(14px);
+    z-index: -1;
+  }
+
+  .profile-container.fast-orbit::before,
+  .profile-container.fast-orbit::after {
+    animation-duration: 0.6s;
+  }
+
+  .profile-picture {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    object-fit: cover;
+    cursor: pointer;
+    pointer-events: auto;
+    background: radial-gradient(circle at 40% 35%, #2a0a35 0%, #0a000f 100%);
+    display: block;
+    position: relative;
+    z-index: 1;
+    border: 3px solid rgba(255, 255, 255, 0.08);
+    user-select: none;
+    transition: transform 0.3s;
+  }
+
+  .profile-picture:hover {
+    transform: scale(1.03);
+  }
+
+  @keyframes orbit {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .profile-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .name-and-badges {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  #profile-name {
+    font-size: 34px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #fff;
+    filter:
+      drop-shadow(0 0 10px rgba(255, 41, 80, 0.7))
+      drop-shadow(0 0 25px rgba(155, 48, 255, 0.5));
+    background: linear-gradient(135deg, #fff 0%, #ffb0c8 40%, #d4a0ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+
+  .badge-box {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 2px;
+    border-radius: 15px;
+    display: inline-block;
+    border: 1px solid rgba(255, 41, 80, 0.25);
+  }
+
+  .badge-box-inner {
+    background: rgba(0, 0, 0, 0.55);
+    padding: 5px 8px;
+    border-radius: 12px;
+    display: flex;
+    gap: 8px;
+    box-shadow: inset 0 0 12px rgba(155, 48, 255, 0.2);
+  }
+
+  .badge-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .badge-container {
+    position: relative;
+    pointer-events: auto;
+  }
+
+  .badge-container .tooltip {
+    visibility: hidden;
+    min-width: 90px;
+    background-color: rgba(20, 0, 25, 0.95);
+    color: #fff;
+    text-align: center;
+    border: 1px solid rgba(255, 41, 80, 0.5);
+    border-radius: 6px;
+    padding: 5px 8px;
+    position: absolute;
+    z-index: 100;
+    bottom: 135%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    font-size: 13px;
+    white-space: nowrap;
+    box-shadow: 0 0 15px rgba(155, 48, 255, 0.4);
+  }
+
+  .badge-container .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(255, 41, 80, 0.5);
+  }
+
+  .badge-container:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .badge {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(255, 41, 80, 0.25), rgba(155, 48, 255, 0.25));
+    border: 1px solid rgba(255, 41, 80, 0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: default;
+    text-decoration: none;
+    color: #fff;
+  }
+
+  .badge:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 15px rgba(255, 41, 80, 0.6);
+  }
+
+  #profile-bio {
+    color: rgba(255, 230, 245, 0.85);
+    font-size: 17px;
+    line-height: 1.55;
+    margin-bottom: 10px;
+    min-height: 2.4em;
+    text-shadow: 0 0 12px rgba(255, 41, 80, 0.3);
+  }
+
+  .bio-separator {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 41, 80, 0.5), rgba(155, 48, 255, 0.5), transparent);
+    margin: 8px 0;
+  }
+
+  .profile-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .visitor-counter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 41, 80, 0.1);
+    border: 1px solid rgba(255, 41, 80, 0.3);
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    align-self: flex-start;
+    position: relative;
+    pointer-events: auto;
+    color: #ffd0dd;
+  }
+
+  .visitor-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--red);
+  }
+
+  .visitor-counter .tooltip {
+    visibility: hidden;
+    background-color: rgba(20, 0, 25, 0.95);
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 5px 10px;
+    position: absolute;
+    z-index: 100;
+    top: -38px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 13px;
+    white-space: nowrap;
+    border: 1px solid rgba(155, 48, 255, 0.5);
+  }
+
+  .visitor-counter:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .social-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 41, 80, 0.1);
+    border: 1px solid rgba(255, 41, 80, 0.3);
+    color: #ffd0dd;
+    transition: transform 0.3s ease, box-shadow 0.3s, background 0.3s;
+    text-decoration: none;
+  }
+
+  .social-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .social-icon:hover {
+    transform: scale(1.2) rotateY(15deg);
+    background: linear-gradient(135deg, rgba(255, 41, 80, 0.4), rgba(155, 48, 255, 0.4));
+    box-shadow: 0 0 20px rgba(255, 41, 80, 0.6);
+    color: #fff;
+  }
+
+  .glitch {
+    animation: glitch 0.2s ease-in-out;
+  }
+
+  @keyframes glitch {
+    0%   { transform: translate(0); }
+    20%  { transform: translate(-2px, 2px); }
+    40%  { transform: translate(-2px, -2px); }
+    60%  { transform: translate(2px, 2px); }
+    80%  { transform: translate(2px, -2px); }
+    100% { transform: translate(0); }
+  }
+
+  /* ========== START SCREEN ========== */
+  #start-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: radial-gradient(ellipse at center, rgba(40, 0, 50, 0.95), rgba(0, 0, 0, 0.98));
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    cursor: pointer;
+  }
+
+  #start-text {
+    font-size: 24px;
+    color: #fff;
+    text-align: center;
+    padding: 0 20px;
+    background: linear-gradient(135deg, #ffb0c8, #d4a0ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(255, 41, 80, 0.6));
+  }
+
+  /* ========== BOTTOM CONTROLS ========== */
+  .bottom-controls {
+    position: fixed;
+    bottom: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    z-index: 20;
+  }
+
+  .voice-control-wrapper {
+    position: relative;
+    padding: 2px;
+    background: var(--theme-grad);
+    border-radius: 22px;
+    box-shadow: 0 0 20px rgba(255, 41, 80, 0.4);
+  }
+
+  .voice-control {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(10, 0, 15, 0.85);
+    padding: 8px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(5px);
+  }
+
+  .volume-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .volume-icon {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    display: flex;
+    color: #ffb0c8;
+    transition: color 0.2s;
+  }
+
+  .volume-icon:hover {
+    color: var(--red);
+  }
+
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100px;
+    height: 5px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--red), var(--purple));
+    outline: none;
+    cursor: pointer;
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 41, 80, 0.8);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 10px rgba(255, 41, 80, 0.8);
+  }
+
+  .more-music-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.3s, opacity 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--theme-grad);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(155, 48, 255, 0.5);
+  }
+
+  .more-music-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .more-music-btn:hover {
+    transform: scale(1.15);
+    box-shadow: 0 0 30px rgba(255, 41, 80, 0.8);
+  }
+
+  /* ========== ERROR TOASTS ========== */
+  #error-toasts {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(520px, 90vw);
+    pointer-events: none;
+  }
+
+  .error-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(40, 0, 10, 0.92);
+    border: 1px solid #ff4d6d;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(255, 77, 109, 0.35);
+    pointer-events: auto;
+    animation: toastIn 0.3s ease-out;
+  }
+
+  .error-toast.out {
+    animation: toastOut 0.3s ease-in forwards;
+  }
+
+  .error-toast span { flex: 1; word-break: break-word; }
+
+  .error-toast button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  .error-toast button:hover { opacity: 1; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-15px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(-15px); }
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 860px) {
+    #profile-block {
+      width: 94vw;
+      padding: 18px;
+    }
+    .profile-container,
+    .profile-picture {
+      width: 140px;
+      height: 140px;
+    }
+    #profile-name { font-size: 26px; letter-spacing: 2px; }
+    #profile-bio { font-size: 15px; }
+  }
+
+  @media (max-width: 560px) {
+    .profile-header { flex-direction: column; align-items: center; text-align: center; }
+    .name-and-badges { justify-content: center; }
+    #profile-name { white-space: normal; }
+    .badge-group { justify-content: center; }
+    .social-links { gap: 10px; }
+    .social-icon { width: 34px; height: 34px; }
+    .bottom-controls { bottom: 3%; }
+    .slider { width: 70px; }
+    #start-text { font-size: 18px; }
+  }
+</style>
+</head>
+
+<body class="home-theme">
+  <div id="error-toasts"></div>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div id="start-text">Идет подгрузка контента страницы 0%</div>
+  </div>
+
+  <div class="container">
+    <!-- ANIMATED BACKGROUND -->
+    <div id="bg-container"></div>
+
+    <!-- PROFILE CARD -->
+    <div id="profile-block">
+      <div class="profile-header">
+        <div class="profile-container">
+          <img src="assets/profile.png" alt="Reneksas" class="profile-picture" id="profile-picture" title="Reneksas">
+        </div>
+
+        <div class="profile-info">
+          <div class="name-and-badges">
+            <div id="profile-name">Reneksas</div>
+
+            <div class="badge-box">
+              <div class="badge-box-inner">
+                <div class="badge-group">
+                  <div class="badge-container">
+                    <span class="badge">💻</span>
+                    <span class="tooltip">Разработчик</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">🎮</span>
+                    <span class="tooltip">HL2RP</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">🌙</span>
+                    <span class="tooltip">GLua</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">⚙️</span>
+                    <span class="tooltip">C++</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">🟨</span>
+                    <span class="tooltip">JavaScript</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">☕</span>
+                    <span class="tooltip">Java</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">🐍</span>
+                    <span class="tooltip">Python</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">👑</span>
+                    <span class="tooltip">Великий Администратор</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">🛡️</span>
+                    <span class="tooltip">Куратор Альянса</span>
+                  </div>
+                  <div class="badge-container">
+                    <span class="badge">🔊</span>
+                    <span class="tooltip">Главный Душнила</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="profile-bio"></div>
+        </div>
+      </div>
+
+      <div class="bio-separator"></div>
+
+      <div class="profile-footer">
+        <div class="social-links">
+          <a href="https://t.me/reneksas" target="_blank" rel="noopener noreferrer" class="social-icon" title="Telegram">
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </a>
+          <a href="https://discord.gg/reneksas" target="_blank" rel="noopener noreferrer" class="social-icon" title="Discord">
+            <svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+          </a>
+          <a href="https://steamcommunity.com/" target="_blank" rel="noopener noreferrer" class="social-icon" title="Steam">
+            <svg viewBox="0 0 24 24"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+          </a>
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="social-icon" title="YouTube">
+            <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="social-icon" title="GitHub">
+            <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </a>
+        </div>
+
+        <div class="visitor-counter">
+          <svg class="visitor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+            </path>
+          </svg>
+          <span id="visitor-count">0</span>
+          <span class="tooltip">Просмотров профиля</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CONTROLS -->
+    <div class="bottom-controls">
+      <div class="voice-control-wrapper">
+        <div class="voice-control">
+          <div class="volume-control">
+            <svg id="volume-icon" class="volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z">
+              </path>
+            </svg>
+            <input id="volume-slider" class="slider" type="range" min="0" max="1" step="0.01" value="0.3">
+          </div>
+        </div>
+      </div>
+      <a href="#" class="more-music-btn" id="play-pause-btn" title="Воспроизвести / Пауза" onclick="return false;">
+        <svg id="play-icon" viewBox="0 0 24 24" style="display: block;"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pause-icon" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- YouTube player (скрыт) -->
+  <div id="youtube-player"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script>
+    /* ============================================================
+       КОНФИГ
+       ============================================================ */
+    const CONFIG = {
+      names: [
+        "Reneksas",
+        "Ренексас",
+        "Великий Администратор",
+        "Куратор Альянса",
+        "Главный Душнила",
+        "Самый добрый человек на Земле"
+      ],
+      quotes: [
+        "Программист. Разработчик. Одиночка в мире кода и музыки.",
+        "Основатель нескольких HL2RP-серверов. Великий Куратор Альянса и Всея Вселенского Союза.",
+        "Пишу на C++, GLua, JS, Java и Python. Строю миры, где правит порядок.",
+        "Главный Душнила. Знаю лор HL2 до последней запятой — это не баг, а фича.",
+        "Великий Администратор. Хаос — только по расписанию.",
+        "Самый открытый и добрый человек на Земле. Доброта — суперсила."
+      ],
+      youtubeVideoId: "2pooRX40n6E"
+    };
+
+    /* ============================================================
+       УТИЛИТЫ
+       ============================================================ */
+    function showError(message) {
+      console.error(message);
+      const box = document.getElementById('error-toasts');
+      if (!box) return;
+      while (box.children.length >= 4) box.firstChild.remove();
+      const el = document.createElement('div');
+      el.className = 'error-toast';
+      el.setAttribute('role', 'alert');
+      const text = document.createElement('span');
+      text.textContent = '\u26A0 ' + message;
+      const close = document.createElement('button');
+      close.textContent = '\u00D7';
+      close.setAttribute('aria-label', 'Закрыть');
+      const dismiss = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+      close.addEventListener('click', dismiss);
+      setTimeout(dismiss, 12000);
+      el.append(text, close);
+      box.appendChild(el);
+    }
+
+    function spawnParticles() {
+      const bg = document.getElementById('bg-container');
+      const colors = ['#ff2950', '#ff3d8b', '#9b30ff', '#7c00ff', '#ffb0c8'];
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 5 + 1;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.boxShadow = `0 0 ${size * 4}px currentColor`;
+        p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        p.style.animationDelay = `-${Math.random() * 20}s`;
+        bg.appendChild(p);
+      }
+    }
+
+    /* ============================================================
+       YOUTUBE API — глобальная инициализация
+       ============================================================ */
+    let ytPlayer = null;
+    let ytReady = false;
+    let ytPlaying = false;
+    let ytPendingPlay = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player('youtube-player', {
+        height: '1',
+        width: '1',
+        videoId: CONFIG.youtubeVideoId,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          rel: 0,
+          showinfo: 0,
+          loop: 1,
+          playlist: CONFIG.youtubeVideoId,
+          playsinline: 1
+        },
+        events: {
+          onReady: function (event) {
+            ytReady = true;
+            event.target.setVolume(parseFloat(document.getElementById('volume-slider').value) * 100);
+            if (ytPendingPlay) {
+              event.target.playVideo();
+            }
+          },
+          onStateChange: function (event) {
+            const state = event.data;
+            if (state === YT.PlayerState.PLAYING) {
+              ytPlaying = true;
+              updatePlayPauseIcon();
+            } else if (state === YT.PlayerState.PAUSED || state === YT.PlayerState.ENDED) {
+              ytPlaying = false;
+              updatePlayPauseIcon();
+              if (state === YT.PlayerState.ENDED) {
+                event.target.seekTo(0);
+                event.target.playVideo();
+              }
+            }
+          },
+          onError: function (event) {
+            console.error('YouTube error:', event.data);
+            showError('Не удалось воспроизвести трек. Возможно, видео недоступно для встраивания.');
+          }
+        }
+      });
+    };
+
+    // Загружаем API один раз
+    (function loadYouTubeAPI() {
+      if (window.YT && window.YT.Player) return;
+      const tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      document.head.appendChild(tag);
+    })();
+
+    /* ============================================================
+       PLAY/PAUSE ИКОНКИ
+       ============================================================ */
+    function updatePlayPauseIcon() {
+      const playIcon = document.getElementById('play-icon');
+      const pauseIcon = document.getElementById('pause-icon');
+      if (!playIcon || !pauseIcon) return;
+      if (ytPlaying) {
+        playIcon.style.display = 'none';
+        pauseIcon.style.display = 'block';
+      } else {
+        playIcon.style.display = 'block';
+        pauseIcon.style.display = 'none';
+      }
+    }
+
+    /* ============================================================
+       ДОКУМЕНТ ЗАГРУЖЕН
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      spawnParticles();
+
+      const startScreen = document.getElementById('start-screen');
+      const startText = document.getElementById('start-text');
+      const profileName = document.getElementById('profile-name');
+      const profileBio = document.getElementById('profile-bio');
+      const visitorCount = document.getElementById('visitor-count');
+      const volumeIcon = document.getElementById('volume-icon');
+      const volumeSlider = document.getElementById('volume-slider');
+      const profileBlock = document.getElementById('profile-block');
+      const profilePicture = document.getElementById('profile-picture');
+      const profileContainer = document.querySelector('.profile-container');
+
+      // -------- ПРОГРЕСС ЗАГРУЗКИ --------
+      let progress = 0;
+      const loadInterval = setInterval(() => {
+        progress = Math.min(100, progress + Math.random() * 8 + 2);
+        startText.textContent = `Идет подгрузка контента страницы ${Math.floor(progress)}%`;
+        if (progress >= 100) {
+          clearInterval(loadInterval);
+          startText.textContent = 'Ну же, один клик во имя повелителя. . .';
+        }
+      }, 120);
+
+      // -------- КЛИК ПО СТАРТ-ЭКРАНУ --------
+      let started = false;
+      function handleStart() {
+        if (started || progress < 100) return;
+        started = true;
+        startScreen.classList.add('hidden');
+        profileBlock.classList.remove('hidden');
+
+        gsap.fromTo(profileBlock,
+          { opacity: 0, y: -50, scale: 0.95 },
+          {
+            opacity: 1, y: 0, scale: 1,
+            duration: 1, ease: 'power2.out'
+          }
+        );
+
+        typeWriterName();
+        typeWriterBio();
+
+        // Запуск музыки
+        ytPendingPlay = true;
+        if (ytReady && ytPlayer) {
+          ytPlayer.playVideo();
+        }
+      }
+      startScreen.addEventListener('click', handleStart);
+      startScreen.addEventListener('touchstart', (e) => {
+        if (progress < 100) { e.preventDefault(); return; }
+        handleStart();
+      });
+
+      // -------- PLAY/PAUSE КНОПКА --------
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      playPauseBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!ytReady || !ytPlayer) {
+          ytPendingPlay = true;
+          return;
+        }
+        if (ytPlaying) {
+          ytPlayer.pauseVideo();
+        } else {
+          ytPlayer.playVideo();
+        }
+      });
+
+      // -------- СЧЁТЧИК ПОСЕТИТЕЛЕЙ --------
+      function updateVisitorCounter() {
+        const total = Math.floor(Math.random() * 900000) + 100000;
+        visitorCount.textContent = total.toLocaleString('ru-RU');
+      }
+      updateVisitorCounter();
+      setInterval(updateVisitorCounter, 3000);
+
+      // -------- TYPEWRITER: ИМЯ --------
+      let currentNameIndex = 0;
+      let name = CONFIG.names[currentNameIndex];
+      let nameText = '';
+      let nameIndex = 0;
+      let isNameDeleting = false;
+      let nameCursorVisible = true;
+      let nameStarted = false;
+
+      function typeWriterName() {
+        if (!CONFIG.names.length) { profileName.textContent = 'Reneksas'; return; }
+        if (!nameStarted) nameStarted = true;
+
+        if (!isNameDeleting && nameIndex < name.length) {
+          nameText = name.slice(0, nameIndex + 1);
+          nameIndex++;
+        } else if (isNameDeleting && nameIndex > 0) {
+          nameText = name.slice(0, nameIndex - 1);
+          nameIndex--;
+        } else if (nameIndex === name.length) {
+          isNameDeleting = true;
+          setTimeout(typeWriterName, 4000);
+          return;
+        } else if (nameIndex === 0) {
+          isNameDeleting = false;
+          currentNameIndex = (currentNameIndex + 1) % CONFIG.names.length;
+          name = CONFIG.names[currentNameIndex];
+        }
+        profileName.textContent = nameText + (nameCursorVisible ? '|' : ' ');
+        if (Math.random() < 0.2) {
+          profileName.classList.add('glitch');
+          setTimeout(() => profileName.classList.remove('glitch'), 200);
+        }
+        setTimeout(typeWriterName, isNameDeleting ? 45 : Math.floor(Math.random() * 90) + 40);
+      }
+      setInterval(() => {
+        nameCursorVisible = !nameCursorVisible;
+        if (nameStarted) profileName.textContent = nameText + (nameCursorVisible ? '|' : ' ');
+      }, 500);
+
+      // -------- TYPEWRITER: БИО --------
+      let bioText = '';
+      let bioIndex = 0;
+      let bioMessageIndex = 0;
+      let isBioDeleting = false;
+      let bioCursorVisible = true;
+      let bioStarted = false;
+
+      function typeWriterBio() {
+        if (!CONFIG.quotes.length) { profileBio.textContent = ''; return; }
+        if (!bioStarted) bioStarted = true;
+
+        if (!isBioDeleting && bioIndex < CONFIG.quotes[bioMessageIndex].length) {
+          bioText = CONFIG.quotes[bioMessageIndex].slice(0, bioIndex + 1);
+          bioIndex++;
+        } else if (isBioDeleting && bioIndex > 0) {
+          bioText = CONFIG.quotes[bioMessageIndex].slice(0, bioIndex - 1);
+          bioIndex--;
+        } else if (bioIndex === CONFIG.quotes[bioMessageIndex].length) {
+          isBioDeleting = true;
+          setTimeout(typeWriterBio, 2500);
+          return;
+        } else if (bioIndex === 0 && isBioDeleting) {
+          isBioDeleting = false;
+          bioMessageIndex = (bioMessageIndex + 1) % CONFIG.quotes.length;
+        }
+        profileBio.textContent = bioText + (bioCursorVisible ? '|' : ' ');
+        if (Math.random() < 0.08) {
+          profileBio.classList.add('glitch');
+          setTimeout(() => profileBio.classList.remove('glitch'), 200);
+        }
+        setTimeout(typeWriterBio, isBioDeleting ? 18 : Math.floor(Math.random() * 80) + 30);
+      }
+      setInterval(() => {
+        bioCursorVisible = !bioCursorVisible;
+        if (bioStarted) profileBio.textContent = bioText + (bioCursorVisible ? '|' : ' ');
+      }, 500);
+
+      // -------- ГРОМКОСТЬ --------
+      let isMuted = false;
+
+      volumeIcon.addEventListener('click', () => {
+        if (!ytReady || !ytPlayer) return;
+        isMuted = !isMuted;
+        if (isMuted) {
+          ytPlayer.mute();
+        } else {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(parseFloat(volumeSlider.value) * 100);
+        }
+        volumeIcon.innerHTML = isMuted
+          ? `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>`
+          : `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>`;
+      });
+
+      volumeSlider.addEventListener('input', () => {
+        if (!ytReady || !ytPlayer) return;
+        const vol = parseFloat(volumeSlider.value) * 100;
+        ytPlayer.setVolume(vol);
+        if (vol > 0 && isMuted) {
+          isMuted = false;
+          ytPlayer.unMute();
+          volumeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>`;
+        }
+      });
+
+      // -------- 3D TILT --------
+      function handleTilt(e, element) {
+        const rect = element.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let clientX, clientY;
+        if (e.type === 'touchmove') {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        } else {
+          clientX = e.clientX;
+          clientY = e.clientY;
+        }
+        const mouseX = clientX - centerX;
+        const mouseY = clientY - centerY;
+        const maxTilt = 12;
+        const tiltX = (mouseY / rect.height) * maxTilt;
+        const tiltY = -(mouseX / rect.width) * maxTilt;
+        gsap.to(element, {
+          rotationX: tiltX,
+          rotationY: tiltY,
+          duration: 0.35,
+          ease: 'power2.out',
+          transformPerspective: 1200
+        });
+      }
+      profileBlock.addEventListener('mousemove', (e) => handleTilt(e, profileBlock));
+      profileBlock.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        handleTilt(e, profileBlock);
+      }, { passive: false });
+      profileBlock.addEventListener('mouseleave', () => {
+        gsap.to(profileBlock, { rotationX: 0, rotationY: 0, duration: 0.6, ease: 'power2.out' });
+      });
+      profileBlock.addEventListener('touchend', () => {
+        gsap.to(profileBlock, { rotationX: 0, rotationY: 0, duration: 0.6, ease: 'power2.out' });
+      });
+
+      // -------- КЛИК ПО АВАТАРКЕ --------
+      profilePicture.addEventListener('click', () => {
+        profileContainer.classList.remove('fast-orbit');
+        void profileContainer.offsetWidth;
+        profileContainer.classList.add('fast-orbit');
+        setTimeout(() => {
+          profileContainer.classList.remove('fast-orbit');
+        }, 700);
+      });
+    });
+  </script>
+</body>
+</html>
